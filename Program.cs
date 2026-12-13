@@ -16,7 +16,7 @@
             {
                 db.Hazirla();
             }
-            Application.Run(new Form1());
+            Application.Run(new GonulluYonetim.Forms.AnaForm());
         }
     }
 }
