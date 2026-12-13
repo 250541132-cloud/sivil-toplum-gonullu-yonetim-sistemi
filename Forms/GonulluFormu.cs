@@ -1,7 +1,9 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraLayout;
 using GonulluYonetim.Data;
 using GonulluYonetim.Entities;
@@ -16,12 +18,14 @@ namespace GonulluYonetim.Forms
         private readonly TextEdit _telefon = new TextEdit();
         private readonly TextEdit _eposta = new TextEdit();
         private readonly CheckEdit _aktif = new CheckEdit { Text = "Aktif gönüllü", Checked = true };
+        private readonly PictureEdit _foto = new PictureEdit();
+        private byte[] _fotoVeri;
 
         public GonulluFormu(int id)
         {
             _id = id;
             Text = id == 0 ? "Yeni Gönüllü" : "Gönüllü Düzenle";
-            ClientSize = new Size(440, 300);
+            ClientSize = new Size(440, 520);
             StartPosition = FormStartPosition.CenterParent;
 
             var duzen = new LayoutControl { Dock = DockStyle.Fill };
@@ -37,6 +41,24 @@ namespace GonulluYonetim.Forms
 
             Controls.Add(duzen);
             Controls.Add(kaydet);
+
+            _foto.Properties.SizeMode = PictureSizeMode.Zoom;
+            _foto.Properties.NullText = "Fotoğraf yok";
+            _foto.Properties.ShowMenu = false;
+            _foto.Properties.ReadOnly = true;
+            _foto.Location = new Point(20, 12);
+            _foto.Size = new Size(160, 160);
+
+            var sec = new SimpleButton { Text = "Fotoğraf Seç", Location = new Point(200, 56), Size = new Size(200, 34) };
+            sec.Click += (s, e) => FotoSec();
+            var kaldir = new SimpleButton { Text = "Fotoğrafı Kaldır", Location = new Point(200, 98), Size = new Size(200, 34) };
+            kaldir.Click += (s, e) => FotoGoster(null);
+
+            var ust = new PanelControl { Dock = DockStyle.Top, Height = 186 };
+            ust.Controls.Add(_foto);
+            ust.Controls.Add(sec);
+            ust.Controls.Add(kaldir);
+            Controls.Add(ust);
             Doldur();
         }
 
@@ -52,6 +74,37 @@ namespace GonulluYonetim.Forms
             _telefon.Text = g.Telefon;
             _eposta.Text = g.Eposta;
             _aktif.Checked = g.Aktif;
+            FotoGoster(g.Foto);
+        }
+
+        private void FotoGoster(byte[] veri)
+        {
+            _fotoVeri = veri;
+            if (veri == null) { _foto.Image = null; return; }
+            using var akis = new MemoryStream(veri);
+            using var resim = Image.FromStream(akis);
+            _foto.Image = new Bitmap(resim);
+        }
+
+        private void FotoSec()
+        {
+            using var pencere = new OpenFileDialog { Filter = "Resim dosyaları|*.jpg;*.jpeg;*.png" };
+            if (pencere.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                // Veritabanı şişmesin diye resmi küçültüyoruz
+                using var asil = Image.FromFile(pencere.FileName);
+                double oran = Math.Min(1.0, 400.0 / Math.Max(asil.Width, asil.Height));
+                using var kucuk = new Bitmap(asil, (int)(asil.Width * oran), (int)(asil.Height * oran));
+                using var akis = new MemoryStream();
+                kucuk.Save(akis, System.Drawing.Imaging.ImageFormat.Png);
+                FotoGoster(akis.ToArray());
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show("Resim açılamadı: " + ex.Message, "Hata");
+            }
         }
 
         private void Kaydet()
@@ -71,6 +124,7 @@ namespace GonulluYonetim.Forms
                 g.Telefon = _telefon.Text.Trim();
                 g.Eposta = eposta;
                 g.Aktif = _aktif.Checked;
+                g.Foto = _fotoVeri;
 
                 if (_id == 0) db.Gonulluler.Add(g);
                 db.SaveChanges();

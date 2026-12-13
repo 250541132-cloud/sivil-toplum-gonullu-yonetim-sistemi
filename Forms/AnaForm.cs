@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
+using DevExpress.LookAndFeel;
+using GonulluYonetim.Helpers;
 
 namespace GonulluYonetim.Forms
 {
@@ -12,13 +14,15 @@ namespace GonulluYonetim.Forms
         private readonly AccordionControl _menu = new AccordionControl
         {
             Dock = DockStyle.Left,
-            Width = 240,
+            Width = 260,
             ViewType = AccordionControlViewType.HamburgerMenu
         };
 
         public AnaForm()
         {
-            Text = "Sivil Toplum Derneği Gönüllü Yönetim Sistemi";
+            UserLookAndFeel.Default.SetSkinStyle("WXI");
+            Text = "Gönüllü Yönetim Sistemi";
+            IconOptions.Icon = Icon.FromHandle(Logo.Olustur(64).GetHicon());
             Size = new Size(1200, 720);
             StartPosition = FormStartPosition.CenterScreen;
 
@@ -29,10 +33,13 @@ namespace GonulluYonetim.Forms
             ControlContainer = _icerik;
             NavigationControl = _menu;
 
+            MenuEkle("Ana Sayfa", () => new AnaSayfaEkrani());
             MenuEkle("Gönüllüler", () => new GonulluEkrani());
-            Goster(new GonulluEkrani());
             MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
+            Tema.Menu(_menu);
+            _menu.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Hidden;
             _menu.OptionsMinimizing.State = AccordionControlState.Normal;
+            Goster(new AnaSayfaEkrani());
         }
 
         private void MenuEkle(string metin, Func<Control> ekran)
@@ -49,6 +56,8 @@ namespace GonulluYonetim.Forms
 
             ekran.Dock = DockStyle.Fill;
             _icerik.Controls.Add(ekran);
+            ekran.BackColor = Tema.Zemin;
+            Tema.Uygula(ekran);
         }
     }
 }
