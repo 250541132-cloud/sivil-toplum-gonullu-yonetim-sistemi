@@ -35,9 +35,19 @@ namespace GonulluYonetim.Data
             model.Entity<Katilim>().HasKey(k => new { k.GonulluId, k.EtkinlikId });
         }
 
+        private void SutunEkle(string sql)
+        {
+            try { Database.ExecuteSqlRaw(sql); }
+            catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.Message.Contains("duplicate column")) { }
+        }
+
         public void Hazirla()
         {
             Database.EnsureCreated();
+
+            // Eski veritabanına, veriler silinmeden yeni sütunları ekler
+            SutunEkle("ALTER TABLE Katilimlar ADD COLUMN Katiliyor INTEGER NOT NULL DEFAULT 1");
+            SutunEkle("ALTER TABLE Katilimlar ADD COLUMN Gorev TEXT");
             if (Gonulluler.Any()) return;
 
             var ilkYardim = new Yetenek { Ad = "İlk Yardım" };

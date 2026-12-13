@@ -20,6 +20,7 @@ namespace GonulluYonetim.Forms
         };
 
         public bool CikisYapildi { get; private set; }
+
         public AnaForm()
         {
             UserLookAndFeel.Default.SetSkinStyle("WXI");
@@ -41,10 +42,16 @@ namespace GonulluYonetim.Forms
             {
                 MenuEkle("Gönüllüler", () => new GonulluEkrani());
                 MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
+                MenuEkle("Görevlendirme", () => new KatilimEkrani(KatilimModu.Gorevlendirme));
                 MenuEkle("Aidat Takibi", () => new AidatEkrani());
             }
-            else if (Oturum.ResmiUye)
-                MenuEkle("Aidatım", () => new AidatEkrani());
+            else
+            {
+                MenuEkle("Etkinlikler", () => new KatilimEkrani(KatilimModu.Etkinlikler));
+                MenuEkle("Görevlerim", () => new KatilimEkrani(KatilimModu.Gorevlerim));
+                if (Oturum.ResmiUye)
+                    MenuEkle("Aidatım", () => new AidatEkrani());
+            }
 
             MenuEkle("Biz Kimiz", BilgiEkrani.BizKimiz);
             MenuEkle("Faaliyetlerimiz", BilgiEkrani.Faaliyetler);

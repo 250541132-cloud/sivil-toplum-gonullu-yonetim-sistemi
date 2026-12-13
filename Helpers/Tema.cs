@@ -74,7 +74,7 @@ namespace GonulluYonetim.Helpers
             g.Appearance.FocusedRow.BackColor = Color.FromArgb(255, 232, 179);
             g.Appearance.FocusedRow.Options.UseBackColor = true;
             g.ColumnPanelRowHeight = 36;
-            g.RowHeight = 32;
+            g.RowHeight = System.Math.Max(g.RowHeight, 32);
         }
     }
 }

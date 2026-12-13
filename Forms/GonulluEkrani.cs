@@ -7,16 +7,21 @@ using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using GonulluYonetim.Data;
+using GonulluYonetim.Helpers;
 
 namespace GonulluYonetim.Forms
 {
     // Tabloda gösterilen satır
     public class GonulluSatiri
     {
-        [Display(AutoGenerateField = false)]
+        [Display(Name = "ID")]
         public int Id { get; set; }
+        [Display(Name = " ")]
+        public Image Foto { get; set; }
         [Display(Name = "Ad Soyad")]
         public string AdSoyad { get; set; }
+        [Display(Name = "Üye Türü")]
+        public string Tur { get; set; }
         public string Telefon { get; set; }
         [Display(Name = "E-posta")]
         public string Eposta { get; set; }
@@ -37,7 +42,20 @@ namespace GonulluYonetim.Forms
             _gorunum.OptionsFind.AlwaysVisible = true;
             _gorunum.OptionsView.ShowGroupPanel = false;
             _gorunum.OptionsView.EnableAppearanceEvenRow = true;
-            _gorunum.RowHeight = 30;
+            _gorunum.RowHeight = 46;
+            Load += (s, e) =>
+            {
+                var idSutunu = _gorunum.Columns["Id"];
+                if (idSutunu != null)
+                {
+                    idSutunu.Width = 50;
+                    idSutunu.OptionsColumn.FixedWidth = true;
+                }
+                var sutun = _gorunum.Columns["Foto"];
+                if (sutun == null) return;
+                sutun.Width = 60;
+                sutun.OptionsColumn.FixedWidth = true;
+            };
             _gorunum.DoubleClick += (s, e) => Duzenle();
 
             var ustPanel = new PanelControl { Dock = DockStyle.Top, Height = 56 };
@@ -64,7 +82,9 @@ namespace GonulluYonetim.Forms
                 .Select(g => new GonulluSatiri
                 {
                     Id = g.Id,
+                    Foto = Avatar.Yuvarlak(g.Foto, g.Ad, g.Soyad),
                     AdSoyad = g.AdSoyad,
+                    Tur = g.Rol,
                     Telefon = g.Telefon,
                     Eposta = g.Eposta,
                     KayitTarihi = g.KayitTarihi,

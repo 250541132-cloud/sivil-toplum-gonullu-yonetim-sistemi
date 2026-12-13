@@ -84,6 +84,9 @@ namespace GonulluYonetim.Entities
         public int EtkinlikId { get; set; }
         public Etkinlik? Etkinlik { get; set; }
 
+        public bool Katiliyor { get; set; } = true;
+        public string? Gorev { get; set; }
+
         public double Saat
         {
             get => _saat;
