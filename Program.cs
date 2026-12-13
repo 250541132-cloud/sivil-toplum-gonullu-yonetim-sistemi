@@ -12,7 +12,10 @@
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
-
+            using (var db = new GonulluYonetim.Data.AppDbContext())
+            {
+                db.Hazirla();
+            }
             Application.Run(new Form1());
         }
     }
