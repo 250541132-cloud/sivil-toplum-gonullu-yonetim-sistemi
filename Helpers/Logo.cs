@@ -3,7 +3,7 @@ using System.Drawing.Drawing2D;
 
 namespace GonulluYonetim.Helpers
 {
-    // Derneğin logosu kodla çizilir: turkuaz daire, beyaz kalp, mercan küçük kalp
+    // Dayanışma Halkası: altı renkli insan ve ortada kalp
     public static class Logo
     {
         public static Bitmap Olustur(int boyut)
@@ -13,21 +13,35 @@ namespace GonulluYonetim.Helpers
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.ScaleTransform(boyut / 100f, boyut / 100f);
 
-            using var zemin = new SolidBrush(Tema.Turkuaz);
-            g.FillEllipse(zemin, 1, 1, 98, 98);
-            Kalp(g, Brushes.White, 50, 52, 1f);
-            using var vurgu = new SolidBrush(Tema.Mercan);
-            Kalp(g, vurgu, 50, 51, 0.45f);
-            return resim;
-        }
+            string[] renkler = { "#FF3D57", "#FF9100", "#FFC400", "#00C853", "#00B0FF", "#7C4DFF" };
+            for (int i = 0; i < renkler.Length; i++)
+            {
+                var durum = g.Save();
+                g.TranslateTransform(50, 48);
+                g.RotateTransform(i * 60);
+                g.TranslateTransform(-50, -48);
 
-        private static void Kalp(Graphics g, Brush firca, float x, float y, float olcek)
-        {
-            PointF N(float dx, float dy) => new PointF(x + dx * olcek, y + dy * olcek);
-            using var yol = new GraphicsPath();
-            yol.AddBezier(N(0, 27), N(-50, -8), N(-20, -42), N(0, -15));
-            yol.AddBezier(N(0, -15), N(20, -42), N(50, -8), N(0, 27));
-            g.FillPath(firca, yol);
+                Color renk = ColorTranslator.FromHtml(renkler[i]);
+                using var firca = new SolidBrush(renk);
+                using var kalem = new Pen(renk, 4) { LineJoin = LineJoin.Round };
+                using var kol = new GraphicsPath();
+                kol.AddBezier(33, 29, 44.3f, 15.7f, 55.7f, 15.7f, 67, 29);
+                kol.AddBezier(67, 29, 55.7f, 24.3f, 44.3f, 24.3f, 33, 29);
+                g.FillEllipse(firca, 43, 3, 14, 14);
+                g.FillPath(firca, kol);
+                g.DrawPath(kalem, kol);
+                g.Restore(durum);
+            }
+
+            g.TranslateTransform(50, 50);
+            g.ScaleTransform(0.42f, 0.42f);
+            using var kalp = new GraphicsPath();
+            kalp.AddBezier(0, 30, -55, -4, -30, -46, 0, -18);
+            kalp.AddBezier(0, -18, 30, -46, 55, -4, 0, 30);
+            using var gecis = new LinearGradientBrush(new Rectangle(-40, -36, 80, 70),
+                ColorTranslator.FromHtml("#FF5A7A"), ColorTranslator.FromHtml("#D50032"), 45f);
+            g.FillPath(gecis, kalp);
+            return resim;
         }
     }
 }

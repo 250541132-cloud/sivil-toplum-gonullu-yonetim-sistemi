@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 using GonulluYonetim.Entities;
+using GonulluYonetim.Helpers;
 using Microsoft.EntityFrameworkCore;
 
 namespace GonulluYonetim.Data
@@ -15,6 +16,9 @@ namespace GonulluYonetim.Data
         public DbSet<Katilim> Katilimlar => Set<Katilim>();
         public DbSet<Yetenek> Yetenekler => Set<Yetenek>();
 
+        public DbSet<Hesap> Hesaplar => Set<Hesap>();
+        public DbSet<Aidat> Aidatlar => Set<Aidat>();
+
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
             string yol = Path.Combine(AppContext.BaseDirectory, "gonullu.db");
@@ -23,6 +27,10 @@ namespace GonulluYonetim.Data
 
         protected override void OnModelCreating(ModelBuilder model)
         {
+            model.Entity<ResmiUye>();
+            model.Entity<Hesap>().HasOne(h => h.Gonullu).WithMany()
+                .HasForeignKey(h => h.GonulluId).OnDelete(DeleteBehavior.Cascade);
+
             // Bir gönüllü bir etkinliğe bir kez katılabilir
             model.Entity<Katilim>().HasKey(k => new { k.GonulluId, k.EtkinlikId });
         }
@@ -54,6 +62,12 @@ namespace GonulluYonetim.Data
 
             AddRange(ayse, mehmet, etkinlik);
             Add(new Katilim { Gonullu = ayse, Etkinlik = etkinlik, Saat = 0 });
+
+            var zeynep = new ResmiUye { Ad = "Zeynep", Soyad = "Örnek" };
+            Add(zeynep);
+            Add(new Hesap { KullaniciAdi = "admin", ParolaOzeti = Parola.Ozetle("admin123"), YoneticiMi = true });
+            Add(new Hesap { KullaniciAdi = "gonullu", ParolaOzeti = Parola.Ozetle("gonullu123"), Gonullu = ayse });
+            Add(new Hesap { KullaniciAdi = "uye", ParolaOzeti = Parola.Ozetle("uye123"), Gonullu = zeynep });
             SaveChanges();
         }
     }

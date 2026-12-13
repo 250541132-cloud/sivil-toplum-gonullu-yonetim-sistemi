@@ -1,22 +1,31 @@
-﻿namespace GonulluYonetim
+﻿using System;
+using System.Windows.Forms;
+using GonulluYonetim.Data;
+using GonulluYonetim.Forms;
+
+namespace GonulluYonetim
 {
     internal static class Program
     {
-        /// <summary>
-        /// The main entry point for the application.
-        /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
-            using (var db = new GonulluYonetim.Data.AppDbContext())
+            using (var db = new AppDbContext())
             {
                 db.Hazirla();
             }
-            Application.Run(new GonulluYonetim.Forms.AnaForm());
+
+            while (true)
+            {
+                using var giris = new GirisFormu();
+                if (giris.ShowDialog() != DialogResult.OK) break;
+
+                var ana = new AnaForm();
+                Application.Run(ana);
+                if (!ana.CikisYapildi) break;
+            }
         }
     }
 }

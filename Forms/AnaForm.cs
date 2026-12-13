@@ -5,6 +5,7 @@ using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.LookAndFeel;
 using GonulluYonetim.Helpers;
+using GonulluYonetim.Services;
 
 namespace GonulluYonetim.Forms
 {
@@ -18,6 +19,7 @@ namespace GonulluYonetim.Forms
             ViewType = AccordionControlViewType.HamburgerMenu
         };
 
+        public bool CikisYapildi { get; private set; }
         public AnaForm()
         {
             UserLookAndFeel.Default.SetSkinStyle("WXI");
@@ -33,9 +35,24 @@ namespace GonulluYonetim.Forms
             ControlContainer = _icerik;
             NavigationControl = _menu;
 
+            // Menü, giriş yapanın rolüne göre kurulur
             MenuEkle("Ana Sayfa", () => new AnaSayfaEkrani());
-            MenuEkle("Gönüllüler", () => new GonulluEkrani());
-            MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
+            if (Oturum.Yonetici)
+            {
+                MenuEkle("Gönüllüler", () => new GonulluEkrani());
+                MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
+                MenuEkle("Aidat Takibi", () => new AidatEkrani());
+            }
+            else if (Oturum.ResmiUye)
+                MenuEkle("Aidatım", () => new AidatEkrani());
+
+            MenuEkle("Biz Kimiz", BilgiEkrani.BizKimiz);
+            MenuEkle("Faaliyetlerimiz", BilgiEkrani.Faaliyetler);
+            MenuEkle("Misyon & Vizyon", BilgiEkrani.MisyonVizyon);
+            MenuEkle("İletişim", BilgiEkrani.Iletisim);
+            var cikis = new AccordionControlElement(ElementStyle.Item) { Text = "⏻ Çıkış Yap" };
+            cikis.Click += (s, e) => { CikisYapildi = true; Close(); };
+            _menu.Elements.Add(cikis);
             Tema.Menu(_menu);
             _menu.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Hidden;
             _menu.OptionsMinimizing.State = AccordionControlState.Normal;
