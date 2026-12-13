@@ -31,6 +31,8 @@ namespace GonulluYonetim.Forms
 
             MenuEkle("Gönüllüler", () => new GonulluEkrani());
             Goster(new GonulluEkrani());
+            MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
+            _menu.OptionsMinimizing.State = AccordionControlState.Normal;
         }
 
         private void MenuEkle(string metin, Func<Control> ekran)
