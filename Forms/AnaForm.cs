@@ -48,6 +48,7 @@ namespace GonulluYonetim.Forms
             else
             {
                 MenuEkle("Etkinlikler", () => new KatilimEkrani(KatilimModu.Etkinlikler));
+                MenuEkle("Profilim", () => new ProfilEkrani());
                 MenuEkle("Görevlerim", () => new KatilimEkrani(KatilimModu.Gorevlerim));
                 if (Oturum.ResmiUye)
                     MenuEkle("Aidatım", () => new AidatEkrani());

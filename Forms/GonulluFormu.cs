@@ -25,7 +25,7 @@ namespace GonulluYonetim.Forms
         {
             _id = id;
             Text = id == 0 ? "Yeni Gönüllü" : "Gönüllü Düzenle";
-            ClientSize = new Size(440, 520);
+            ClientSize = new Size(440, 320);
             StartPosition = FormStartPosition.CenterParent;
 
             var duzen = new LayoutControl { Dock = DockStyle.Fill };
@@ -58,7 +58,7 @@ namespace GonulluYonetim.Forms
             ust.Controls.Add(_foto);
             ust.Controls.Add(sec);
             ust.Controls.Add(kaldir);
-            Controls.Add(ust);
+            // Fotoğrafı üye kendi profilinden ekler
             Doldur();
         }
 

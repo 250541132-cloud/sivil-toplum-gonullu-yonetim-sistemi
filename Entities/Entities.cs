@@ -46,6 +46,7 @@ namespace GonulluYonetim.Entities
         public DateTime KayitTarihi { get; set; } = DateTime.Today;
         public bool Aktif { get; set; } = true;
         public byte[]? Foto { get; set; }
+        public bool ResmiBasvuru { get; set; }
 
         public ICollection<Yetenek> Yetenekler { get; set; } = new List<Yetenek>();
         public ICollection<Katilim> Katilimlar { get; set; } = new List<Katilim>();

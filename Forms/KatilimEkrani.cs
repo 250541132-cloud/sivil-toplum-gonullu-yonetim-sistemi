@@ -52,7 +52,16 @@ namespace GonulluYonetim.Forms
                     ust.Controls.Add(Dugme("Katılmayacağım", 172, s => Cevapla(s, false)));
                 }
                 else
-                    ust.Controls.Add(Dugme("+ Görev / Saat Gir", 12, GorevGir));
+                {
+                    var yeni = new SimpleButton { Text = "+ Üye Görevlendir", Location = new Point(12, 10), Size = new Size(160, 36) };
+                    yeni.Click += (s, e) =>
+                    {
+                        using var form = new GorevFormu();
+                        if (form.ShowDialog(this) == DialogResult.OK) Listele();
+                    };
+                    ust.Controls.Add(yeni);
+                    ust.Controls.Add(Dugme("Görevi Düzenle", 182, GorevGir));
+                }
                 Controls.Add(ust);
             }
             Listele();

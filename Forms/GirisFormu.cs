@@ -10,7 +10,7 @@ namespace GonulluYonetim.Forms
     public class GirisFormu : XtraForm
     {
         private readonly TextEdit _kullanici = new TextEdit();
-        private readonly TextEdit _parola = new TextEdit();
+        private readonly ButtonEdit _parola = new ButtonEdit();
 
         public GirisFormu()
         {
@@ -30,6 +30,11 @@ namespace GonulluYonetim.Forms
             Yazi("Parola", 295, 10);
             Kutu(_parola, 320);
             _parola.Properties.UseSystemPasswordChar = true;
+            var goz = _parola.Properties.Buttons[0];
+            goz.Kind = DevExpress.XtraEditors.Controls.ButtonPredefines.Glyph;
+            goz.Caption = "👁";
+            _parola.ButtonClick += (s, e) =>
+                _parola.Properties.UseSystemPasswordChar = !_parola.Properties.UseSystemPasswordChar;
 
             var giris = new SimpleButton { Text = "Giriş Yap", Location = new Point(60, 375), Size = new Size(300, 42) };
             giris.Appearance.BackColor = Tema.Turkuaz;

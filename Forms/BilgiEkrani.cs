@@ -52,8 +52,8 @@ namespace GonulluYonetim.Forms
             ("Vizyonumuz", "Herkesin iyiliğe kolayca katılabildiği bir toplum."));
 
         public static BilgiEkrani Iletisim() => new BilgiEkrani("İletişim",
-            ("Adres", "[Dernek adresi]"),
-            ("Telefon", "[Telefon numarası]"),
-            ("E-posta", "[E-posta adresi]"));
+           ("Adres", "Örnek Mahallesi, Dayanışma Caddesi No: 1, Merkez / Elazığ"),
+("Telefon", "0 (424) 000 00 00"),
+("E-posta", "info@gonulludernegi.example"));
     }
 }

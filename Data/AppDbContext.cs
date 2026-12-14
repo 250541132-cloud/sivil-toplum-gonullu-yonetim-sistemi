@@ -48,6 +48,7 @@ namespace GonulluYonetim.Data
             // Eski veritabanına, veriler silinmeden yeni sütunları ekler
             SutunEkle("ALTER TABLE Katilimlar ADD COLUMN Katiliyor INTEGER NOT NULL DEFAULT 1");
             SutunEkle("ALTER TABLE Katilimlar ADD COLUMN Gorev TEXT");
+            SutunEkle("ALTER TABLE Gonulluler ADD COLUMN ResmiBasvuru INTEGER NOT NULL DEFAULT 0");
             if (Gonulluler.Any()) return;
 
             var ilkYardim = new Yetenek { Ad = "İlk Yardım" };

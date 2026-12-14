@@ -8,6 +8,7 @@ using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Grid;
 using GonulluYonetim.Data;
 using GonulluYonetim.Helpers;
+using GonulluYonetim.Services;
 
 namespace GonulluYonetim.Forms
 {
@@ -63,6 +64,13 @@ namespace GonulluYonetim.Forms
             ustPanel.Controls.Add(Dugme("Düzenle", 162, Duzenle));
             ustPanel.Controls.Add(Dugme("Sil", 312, Sil));
 
+            ustPanel.Controls.Add(Dugme("Üyeliği Onayla", 462, () =>
+            {
+                if (Secili == null) return;
+                new UyelikServisi().Onayla(Secili.Id);
+                Listele();
+            }));
+
             Controls.Add(_tablo);
             Controls.Add(ustPanel);
             Listele();
@@ -84,7 +92,7 @@ namespace GonulluYonetim.Forms
                     Id = g.Id,
                     Foto = Avatar.Yuvarlak(g.Foto, g.Ad, g.Soyad),
                     AdSoyad = g.AdSoyad,
-                    Tur = g.Rol,
+                    Tur = g.ResmiBasvuru ? g.Rol + " (resmi üyelik başvurusu)" : g.Rol,
                     Telefon = g.Telefon,
                     Eposta = g.Eposta,
                     KayitTarihi = g.KayitTarihi,
