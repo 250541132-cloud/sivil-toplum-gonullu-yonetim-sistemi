@@ -1,12 +1,14 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 using DevExpress.XtraEditors;
 using GonulluYonetim.Data;
 using GonulluYonetim.Entities;
 using GonulluYonetim.Helpers;
 using GonulluYonetim.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace GonulluYonetim.Forms
 {
@@ -22,7 +24,7 @@ namespace GonulluYonetim.Forms
             while (Controls.Count > 0) Controls[0].Dispose();
 
             using var db = new AppDbContext();
-            var g = db.Gonulluler.Find(_id);
+            var g = db.Gonulluler.Include(x => x.Yetenekler).First(x => x.Id == _id);
 
             Controls.Add(new PictureBox { Image = Avatar.Yuvarlak(g.Foto, g.Ad, g.Soyad, 180), Location = new Point(40, 30), Size = new Size(180, 180) });
             Yazi(g.AdSoyad, 250, 50, 22);
@@ -44,6 +46,16 @@ namespace GonulluYonetim.Forms
                     throw new ArgumentException("E-posta adresi geçerli değil.");
                 Guncelle(x => { x.Telefon = telefon.Text.Trim(); x.Eposta = adres; });
                 XtraMessageBox.Show("Bilgilerin kaydedildi.", "Profilim");
+            });
+
+            Yazi("Yetenekler", 480, 245, 11);
+            var yetenek = new TextEdit { Text = string.Join(", ", g.Yetenekler.Select(y => y.Ad)), Location = new Point(580, 240), Size = new Size(320, 30) };
+            yetenek.Properties.NullValuePrompt = "İlk Yardım, Eğitim...";
+            Controls.Add(yetenek);
+            Dugme("+ Yetenekleri Kaydet", 580, 285, () =>
+            {
+                YetenekKaydet(yetenek.Text);
+                XtraMessageBox.Show("Yeteneklerin kaydedildi.", "Profilim");
             });
 
             if (g is ResmiUye)
@@ -68,6 +80,16 @@ namespace GonulluYonetim.Forms
         {
             using var db = new AppDbContext();
             degisiklik(db.Gonulluler.Find(_id));
+            db.SaveChanges();
+        }
+
+        private void YetenekKaydet(string metin)
+        {
+            using var db = new AppDbContext();
+            var g = db.Gonulluler.Include(x => x.Yetenekler).First(x => x.Id == _id);
+            g.Yetenekler.Clear();
+            foreach (var ad in metin.Split(',').Select(a => a.Trim()).Where(a => a.Length > 0).Distinct())
+                g.Yetenekler.Add(db.Yetenekler.FirstOrDefault(y => y.Ad == ad) ?? new Yetenek { Ad = ad });
             db.SaveChanges();
         }
 

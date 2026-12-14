@@ -43,6 +43,7 @@ namespace GonulluYonetim.Forms
                 MenuEkle("Gönüllüler", () => new GonulluEkrani());
                 MenuEkle("Etkinlikler", () => new EtkinlikEkrani());
                 MenuEkle("Görevlendirme", () => new KatilimEkrani(KatilimModu.Gorevlendirme));
+                MenuEkle("Akıllı Öneri", () => new OneriEkrani());
                 MenuEkle("Aidat Takibi", () => new AidatEkrani());
             }
             else
