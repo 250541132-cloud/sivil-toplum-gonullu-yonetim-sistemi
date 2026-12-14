@@ -58,7 +58,7 @@ namespace GonulluYonetim.Services
             // Numaraları isimlere çeviriyoruz
             return Regex.Replace(metin, @"#(\d+)", m =>
                 adaylar.FirstOrDefault(a => a.Id.ToString() == m.Groups[1].Value)?.AdSoyad ?? m.Value)
-                .Replace("\n", Environment.NewLine);
+                .Replace("**", "").Replace("\n", Environment.NewLine);
         }
     }
 
