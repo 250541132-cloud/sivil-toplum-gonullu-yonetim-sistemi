@@ -33,6 +33,7 @@ namespace GonulluYonetim.Forms
 
     public class GonulluEkrani : XtraUserControl
     {
+        private readonly GonulluServisi _servis = new GonulluServisi();
         private readonly GridControl _tablo = new GridControl { Dock = DockStyle.Fill };
         private readonly GridView _gorunum = new GridView();
 
@@ -71,7 +72,7 @@ namespace GonulluYonetim.Forms
                 Listele();
             }));
 
-            ustPanel.Controls.Add(Dugme("Dışa Aktar", 612, () => GonulluYonetim.Helpers.Disari.Aktar(_gorunum, "Gonulluler")));
+            ustPanel.Controls.Add(Dugme("Dışa Aktar", 612, () => GonulluYonetim.Helpers.Disari.Aktar(_tablo, "Gönüllü Listesi")));
 
             Controls.Add(_tablo);
             Controls.Add(ustPanel);
@@ -87,8 +88,7 @@ namespace GonulluYonetim.Forms
 
         private void Listele()
         {
-            using var db = new AppDbContext();
-            _tablo.DataSource = db.Gonulluler.ToList()
+            _tablo.DataSource = _servis.Listele()
                 .Select(g => new GonulluSatiri
                 {
                     Id = g.Id,
@@ -126,10 +126,7 @@ namespace GonulluYonetim.Forms
 
             try
             {
-                using var db = new AppDbContext();
-                var gonullu = db.Gonulluler.Find(satir.Id);
-                if (gonullu != null) db.Gonulluler.Remove(gonullu);
-                db.SaveChanges();
+                _servis.Sil(satir.Id);
                 Listele();
             }
             catch (Exception ex)

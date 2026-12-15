@@ -8,6 +8,7 @@ using DevExpress.XtraLayout;
 using GonulluYonetim.Data;
 using GonulluYonetim.Entities;
 using GonulluYonetim.Helpers;
+using GonulluYonetim.Services;
 using System.Linq;
 
 namespace GonulluYonetim.Forms
@@ -15,6 +16,7 @@ namespace GonulluYonetim.Forms
     public class GonulluFormu : XtraForm
     {
         private readonly int _id;
+        private readonly GonulluServisi _servis = new GonulluServisi();
         private readonly TextEdit _ad = new TextEdit();
         private readonly TextEdit _soyad = new TextEdit();
         private readonly TextEdit _telefon = new TextEdit();
@@ -80,8 +82,7 @@ namespace GonulluYonetim.Forms
         private void Doldur()
         {
             if (_id == 0) return;
-            using var db = new AppDbContext();
-            var g = db.Gonulluler.Find(_id);
+            var g = _servis.Bul(_id);
             if (g == null) return;
 
             _ad.Text = g.Ad;
@@ -126,39 +127,20 @@ namespace GonulluYonetim.Forms
         {
             try
             {
-                var eposta = _eposta.Text.Trim();
-                if (eposta.Length > 0 && !eposta.Contains("@"))
-                    throw new ArgumentException("E-posta adresi geçerli değil.");
-
-                using var db = new AppDbContext();
-                if (_id == 0)
-                {
-                    var kullanici = _kullanici.Text.Trim();
-                    if (kullanici.Length < 3) throw new ArgumentException("Kullanıcı adı en az 3 karakter olmalı.");
-                    if (_parola.Text.Length < 6) throw new ArgumentException("Parola en az 6 karakter olmalı.");
-                    if (db.Hesaplar.Any(h => h.KullaniciAdi == kullanici))
-                        throw new ArgumentException("Bu kullanıcı adı zaten kullanılıyor.");
-                }
                 var g = _id == 0
                     ? (_tur.SelectedIndex == 1 ? new ResmiUye() : new Gonullu())
-                    : db.Gonulluler.Find(_id);
+                    : _servis.Bul(_id);
                 if (g == null) throw new ArgumentException("Kayıt bulunamadı.");
 
                 g.Ad = _ad.Text;
                 g.Soyad = _soyad.Text;
                 g.Telefon = _telefon.Text.Trim();
-                g.Eposta = eposta;
+                g.Eposta = _eposta.Text.Trim();
                 g.Aktif = _aktif.Checked;
                 g.Foto = _fotoVeri;
 
-                if (_id == 0)
-                    db.Hesaplar.Add(new Hesap
-                    {
-                        KullaniciAdi = _kullanici.Text.Trim(),
-                        ParolaOzeti = Parola.Ozetle(_parola.Text),
-                        Gonullu = g
-                    });
-                db.SaveChanges();
+                if (_id == 0) _servis.YeniEkle(g, _kullanici.Text.Trim(), _parola.Text);
+                else _servis.Guncelle(g);
                 DialogResult = DialogResult.OK;
             }
             catch (ArgumentException ex)

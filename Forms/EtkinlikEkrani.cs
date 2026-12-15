@@ -44,7 +44,7 @@ namespace GonulluYonetim.Forms
             ustPanel.Controls.Add(Dugme("Düzenle", 162, Duzenle));
             ustPanel.Controls.Add(Dugme("Sil", 312, Sil));
 
-            ustPanel.Controls.Add(Dugme("Dışa Aktar", 462, () => GonulluYonetim.Helpers.Disari.Aktar(_gorunum, "Etkinlikler")));
+            ustPanel.Controls.Add(Dugme("Dışa Aktar", 462, () => GonulluYonetim.Helpers.Disari.Aktar(_tablo, "Etkinlik Listesi")));
 
             Controls.Add(_tablo);
             Controls.Add(ustPanel);
