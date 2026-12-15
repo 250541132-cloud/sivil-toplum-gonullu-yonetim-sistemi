@@ -31,6 +31,10 @@ namespace GonulluYonetim.Forms
             else
                 ust.Controls.Add(Dugme("Ödedim", 12, AidatDurumu.Odenmedi, AidatDurumu.OnayBekliyor));
 
+            var disari = new SimpleButton { Text = "Dışa Aktar", Location = new Point(312, 10), Size = new Size(140, 36) };
+            disari.Click += (s, e) => GonulluYonetim.Helpers.Disari.Aktar(_gorunum, "Aidatlar");
+            ust.Controls.Add(disari);
+
             Controls.Add(_tablo);
             Controls.Add(ust);
             Listele();

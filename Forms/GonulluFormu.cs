@@ -7,6 +7,8 @@ using DevExpress.XtraEditors.Controls;
 using DevExpress.XtraLayout;
 using GonulluYonetim.Data;
 using GonulluYonetim.Entities;
+using GonulluYonetim.Helpers;
+using System.Linq;
 
 namespace GonulluYonetim.Forms
 {
@@ -20,12 +22,15 @@ namespace GonulluYonetim.Forms
         private readonly CheckEdit _aktif = new CheckEdit { Text = "Aktif gönüllü", Checked = true };
         private readonly PictureEdit _foto = new PictureEdit();
         private byte[] _fotoVeri;
+        private readonly TextEdit _kullanici = new TextEdit();
+        private readonly TextEdit _parola = new TextEdit();
+        private readonly ComboBoxEdit _tur = new ComboBoxEdit();
 
         public GonulluFormu(int id)
         {
             _id = id;
             Text = id == 0 ? "Yeni Gönüllü" : "Gönüllü Düzenle";
-            ClientSize = new Size(440, 320);
+            ClientSize = new Size(440, id == 0 ? 440 : 320);
             StartPosition = FormStartPosition.CenterParent;
 
             var duzen = new LayoutControl { Dock = DockStyle.Fill };
@@ -34,6 +39,16 @@ namespace GonulluYonetim.Forms
             duzen.AddItem("Telefon", _telefon);
             duzen.AddItem("E-posta", _eposta);
             duzen.AddItem("", _aktif);
+            if (id == 0)
+            {
+                _tur.Properties.Items.AddRange(new[] { "Gönüllü", "Resmi Üye" });
+                _tur.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+                _tur.SelectedIndex = 0;
+                _parola.Properties.UseSystemPasswordChar = true;
+                duzen.AddItem("Üye türü", _tur);
+                duzen.AddItem("Kullanıcı adı", _kullanici);
+                duzen.AddItem("Parola", _parola);
+            }
 
             var kaydet = new SimpleButton { Text = "Kaydet", Dock = DockStyle.Bottom, Height = 40 };
             kaydet.Click += (s, e) => Kaydet();
@@ -116,7 +131,17 @@ namespace GonulluYonetim.Forms
                     throw new ArgumentException("E-posta adresi geçerli değil.");
 
                 using var db = new AppDbContext();
-                var g = _id == 0 ? new Gonullu() : db.Gonulluler.Find(_id);
+                if (_id == 0)
+                {
+                    var kullanici = _kullanici.Text.Trim();
+                    if (kullanici.Length < 3) throw new ArgumentException("Kullanıcı adı en az 3 karakter olmalı.");
+                    if (_parola.Text.Length < 6) throw new ArgumentException("Parola en az 6 karakter olmalı.");
+                    if (db.Hesaplar.Any(h => h.KullaniciAdi == kullanici))
+                        throw new ArgumentException("Bu kullanıcı adı zaten kullanılıyor.");
+                }
+                var g = _id == 0
+                    ? (_tur.SelectedIndex == 1 ? new ResmiUye() : new Gonullu())
+                    : db.Gonulluler.Find(_id);
                 if (g == null) throw new ArgumentException("Kayıt bulunamadı.");
 
                 g.Ad = _ad.Text;
@@ -126,7 +151,13 @@ namespace GonulluYonetim.Forms
                 g.Aktif = _aktif.Checked;
                 g.Foto = _fotoVeri;
 
-                if (_id == 0) db.Gonulluler.Add(g);
+                if (_id == 0)
+                    db.Hesaplar.Add(new Hesap
+                    {
+                        KullaniciAdi = _kullanici.Text.Trim(),
+                        ParolaOzeti = Parola.Ozetle(_parola.Text),
+                        Gonullu = g
+                    });
                 db.SaveChanges();
                 DialogResult = DialogResult.OK;
             }

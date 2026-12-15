@@ -71,6 +71,8 @@ namespace GonulluYonetim.Forms
                 Listele();
             }));
 
+            ustPanel.Controls.Add(Dugme("Dışa Aktar", 612, () => GonulluYonetim.Helpers.Disari.Aktar(_gorunum, "Gonulluler")));
+
             Controls.Add(_tablo);
             Controls.Add(ustPanel);
             Listele();
