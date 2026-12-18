@@ -12,11 +12,11 @@ namespace GonulluYonetim.Helpers
         public static void Olustur(Katilim katilim, string yol)
         {
             var rapor = new XtraReport { Landscape = true, PageWidth = 1169, PageHeight = 827 };
-            rapor.Bands.Add(new DetailBand { HeightF = 600 });
+            rapor.Bands.Add(new DetailBand { HeightF = 570 });
 
             var cerceve = new XRPanel
             {
-                BoundsF = new RectangleF(0, 0, 969, 600),
+                BoundsF = new RectangleF(0, 0, 880, 560),
                 Borders = BorderSide.All,
                 BorderWidth = 4,
                 BorderColor = Tema.Turkuaz
@@ -24,7 +24,7 @@ namespace GonulluYonetim.Helpers
 
             cerceve.Controls.Add(new XRPictureBox
             {
-                BoundsF = new RectangleF(434, 25, 100, 100),
+                BoundsF = new RectangleF(390, 25, 100, 100),
                 ImageSource = new DevExpress.XtraPrinting.Drawing.ImageSource(Logo.Olustur(300)),
                 Sizing = ImageSizeMode.ZoomImage
             });
@@ -39,7 +39,7 @@ namespace GonulluYonetim.Helpers
                 $"{katilim.Etkinlik.Ad} etkinliğine {katilim.Etkinlik.Baslangic:dd.MM.yyyy} tarihinde {gorev} ve " +
                 $"toplam {katilim.Saat:0.#} saat gönüllülük yapmıştır. Katkılarından dolayı teşekkür ederiz.",
                 315, 110, 16, FontStyle.Regular, Tema.Lacivert);
-            metin.BoundsF = new RectangleF(60, 315, 849, 110);
+            metin.BoundsF = new RectangleF(60, 315, 760, 110);
             cerceve.Controls.Add(metin);
 
             var tarih = Yazi($"Düzenleme tarihi: {DateTime.Today:dd.MM.yyyy}", 510, 30, 12, FontStyle.Regular, Color.Gray);
@@ -48,7 +48,7 @@ namespace GonulluYonetim.Helpers
             cerceve.Controls.Add(tarih);
 
             var imza = Yazi("Yönetim Kurulu", 500, 40, 14, FontStyle.Bold, Tema.Lacivert);
-            imza.BoundsF = new RectangleF(609, 500, 300, 40);
+            imza.BoundsF = new RectangleF(520, 500, 300, 40);
             imza.Borders = BorderSide.Top;
             imza.BorderColor = Tema.Lacivert;
             cerceve.Controls.Add(imza);
@@ -61,7 +61,7 @@ namespace GonulluYonetim.Helpers
             new XRLabel
             {
                 Text = metin,
-                BoundsF = new RectangleF(0, y, 969, yukseklik),
+                BoundsF = new RectangleF(0, y, 880, yukseklik),
                 Font = new Font("Segoe UI", boyut, stil),
                 ForeColor = renk,
                 TextAlignment = TextAlignment.MiddleCenter,
