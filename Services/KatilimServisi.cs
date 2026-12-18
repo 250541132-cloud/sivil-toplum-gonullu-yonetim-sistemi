@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using GonulluYonetim.Data;
 using GonulluYonetim.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace GonulluYonetim.Services
 {
@@ -25,6 +26,14 @@ namespace GonulluYonetim.Services
             }
             kayit.Katiliyor = katiliyor;
             db.SaveChanges();
+        }
+
+        public Katilim Getir(int gonulluId, int etkinlikId)
+        {
+            using var db = new AppDbContext();
+            return db.Katilimlar.Include(k => k.Gonullu).Include(k => k.Etkinlik)
+                       .FirstOrDefault(k => k.GonulluId == gonulluId && k.EtkinlikId == etkinlikId)
+                   ?? throw new ArgumentException("Katılım kaydı bulunamadı.");
         }
 
         public void GorevVer(int gonulluId, int etkinlikId, string gorev, double saat)

@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using GonulluYonetim.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.Drawing;
 using System.Linq;
@@ -43,7 +45,6 @@ namespace GonulluYonetim.Forms
             _gorunum.OptionsView.ShowGroupPanel = false;
             Controls.Add(_tablo);
 
-            if (mod != KatilimModu.Gorevlerim)
             {
                 var ust = new PanelControl { Dock = DockStyle.Top, Height = 56 };
                 if (mod == KatilimModu.Etkinlikler)
@@ -51,7 +52,7 @@ namespace GonulluYonetim.Forms
                     ust.Controls.Add(Dugme("+ Katılacağım", 12, s => Cevapla(s, true)));
                     ust.Controls.Add(Dugme("Katılmayacağım", 172, s => Cevapla(s, false)));
                 }
-                else
+                else if (mod == KatilimModu.Gorevlendirme)
                 {
                     var yeni = new SimpleButton { Text = "+ Üye Görevlendir", Location = new Point(12, 10), Size = new Size(160, 36) };
                     yeni.Click += (s, e) =>
@@ -62,6 +63,8 @@ namespace GonulluYonetim.Forms
                     ust.Controls.Add(yeni);
                     ust.Controls.Add(Dugme("Görevi Düzenle", 182, GorevGir));
                 }
+                if (mod != KatilimModu.Etkinlikler)
+                    ust.Controls.Add(Dugme("+ Katılım Belgesi", mod == KatilimModu.Gorevlerim ? 12 : 352, Belge));
                 Controls.Add(ust);
             }
             Listele();
@@ -84,6 +87,18 @@ namespace GonulluYonetim.Forms
                 }
             };
             return dugme;
+        }
+
+        private void Belge(KatilimSatiri satir)
+        {
+            if (_mod == KatilimModu.Gorevlerim && satir.Durum != "Tamamlandı")
+                throw new ArgumentException("Belge, etkinlik tamamlandıktan sonra alınabilir.");
+
+            using var pencere = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", FileName = "Katilim Sertifikasi" };
+            if (pencere.ShowDialog(this) != DialogResult.OK) return;
+
+            Sertifika.Olustur(_servis.Getir(satir.GonulluId, satir.EtkinlikId), pencere.FileName);
+            Process.Start(new ProcessStartInfo(pencere.FileName) { UseShellExecute = true });
         }
 
         private void Cevapla(KatilimSatiri satir, bool katiliyor) =>
