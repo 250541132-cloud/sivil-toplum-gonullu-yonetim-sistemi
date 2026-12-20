@@ -29,7 +29,7 @@ namespace GonulluYonetim.Forms
             Size = new Size(1200, 720);
             StartPosition = FormStartPosition.CenterScreen;
 
-            var baslik = new FluentDesignFormControl { FluentDesignForm = this };
+            var baslik = new FluentDesignFormControl { FluentDesignForm = this, ForeColor = Tema.Lacivert };
             Controls.Add(_icerik);
             Controls.Add(_menu);
             Controls.Add(baslik);
