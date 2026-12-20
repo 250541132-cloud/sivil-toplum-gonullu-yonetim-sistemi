@@ -24,7 +24,7 @@ namespace GonulluYonetim.Forms
         public AnaForm()
         {
             UserLookAndFeel.Default.SetSkinStyle("WXI");
-            Text = "Gönüllü Yönetim Sistemi";
+            Text = Marka.Ad + " - " + Marka.Alt;
             IconOptions.Icon = Icon.FromHandle(Logo.Olustur(64).GetHicon());
             Size = new Size(1200, 720);
             StartPosition = FormStartPosition.CenterScreen;

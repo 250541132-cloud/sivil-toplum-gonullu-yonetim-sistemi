@@ -1,4 +1,4 @@
-# Sivil Toplum Derneği Gönüllü Yönetim Sistemi
+# İmeceHub - Sivil Toplum Derneği Gönüllü Yönetim Sistemi
 
 Bir sivil toplum derneğinin gönüllülerini, etkinliklerini, görevlendirmelerini ve aidat takibini tek yerden yönetmesini sağlayan **Windows Forms masaüstü uygulamasıdır**. Yönetici, gönüllü üye ve resmi üye olmak üzere üç farklı rol vardır; her rol kendi menüsünü görür.
 
@@ -69,7 +69,7 @@ GonulluYonetim/
 | İstisna yönetimi | Tüm ekranlarda `try/catch`, kullanıcıya anlamlı uyarılar |
 | Katmanlı mimari | Arayüz → Servis → Repository/DbContext |
 
-Güvenlik: parolalar düz metin tutulmaz, PBKDF2 (SHA-256, tuzlu) ile özetlenir. Yapay zeka modeline ad, telefon veya e-posta gönderilmez; yalnızca üye numarası, yetenek ve toplam saat verilir.
+Güvenlik: parolalar düz metin olarak saklanmaz; her parola rastgele bir tuzla birlikte PBKDF2 (SHA-256, 100.000 tekrar) ile tek yönlü özetlenir. Giriş hatasında kullanıcı adının mı parolanın mı yanlış olduğu söylenmez ve art arda 3 hatalı denemeden sonra o kullanıcı adı 60 saniye kilitlenir (kilit program kapanınca sıfırlanır). Yapay zeka modeline ad, telefon veya e-posta gönderilmez; yalnızca üye numarası, yetenek ve toplam saat verilir.
 
 ## Veritabanı
 
