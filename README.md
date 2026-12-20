@@ -102,6 +102,8 @@ Ollama çalışmıyorsa uygulama hata vermez; yedek olarak kural tabanlı öneri
 | Yönetici | `admin` | `admin123` |
 | Gönüllü üye | `gonullu` | `gonullu123` |
 | Resmi üye | `uye` | `uye123` |
+| Resmi üye (aidatı ödenmemiş) | `selin` | `selin123` |
+| Gönüllü (cevap bekleyen etkinlikleri var) | `elif` | `elif123` |
 
 Bu hesaplar yalnızca demo içindir.
 
@@ -115,4 +117,4 @@ Projenin geliştirme sürecinde kod yazımı ve hata ayıklama için yapay zeka 
 
 ## Ekran görüntüleri
 
-Ekran görüntüleri `docs/` klasöründe yer alacaktır.
+Uygulamanın ekran görüntüleri `docs/` klasöründedir.

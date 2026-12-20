@@ -24,7 +24,7 @@ namespace GonulluYonetim.Forms
         public AnaForm()
         {
             UserLookAndFeel.Default.SetSkinStyle("WXI");
-            Text = Marka.Ad + " - " + Marka.Alt;
+            Text = ""; // Başlık yazısı açık renkli zeminde okunmadığı için marka adı menüde gösterilir
             IconOptions.Icon = Icon.FromHandle(Logo.Olustur(64).GetHicon());
             Size = new Size(1200, 720);
             StartPosition = FormStartPosition.CenterScreen;
@@ -37,7 +37,7 @@ namespace GonulluYonetim.Forms
             NavigationControl = _menu;
 
             // Menü, giriş yapanın rolüne göre kurulur
-            MenuEkle("Ana Sayfa", () => new AnaSayfaEkrani());
+            MenuEkle(Marka.Ad + " · Ana Sayfa", () => new AnaSayfaEkrani());
             if (Oturum.Yonetici)
             {
                 MenuEkle("Gönüllüler", () => new GonulluEkrani());
