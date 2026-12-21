@@ -117,4 +117,11 @@ Projenin geliştirme sürecinde kod yazımı ve hata ayıklama için yapay zeka 
 
 ## Ekran görüntüleri
 
-Uygulamanın ekran görüntüleri `docs/` klasöründedir.
+| | |
+|---|---|
+| ![Giriş](docs/giris.png) | ![Ana sayfa](docs/ana-sayfa.png) |
+| ![Gönüllüler](docs/gonulluler.png) | ![Etkinlikler](docs/etkinlikler.png) |
+| ![Görevlendirme](docs/gorevlendirme.png) | ![Akıllı öneri](docs/akilli-oneri.png) |
+| ![Aidat takibi](docs/aidat-takibi.png) | ![Profilim](docs/profilim.png) |
+
+![Katılım sertifikası](docs/sertifika.png)
