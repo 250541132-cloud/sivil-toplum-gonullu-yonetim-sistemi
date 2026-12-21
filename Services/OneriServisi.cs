@@ -42,18 +42,25 @@ namespace GonulluYonetim.Services
             // Ad, telefon ve e-posta modele verilmez; yalnızca üye numarası
             var liste = string.Join("\n", adaylar.Select(a =>
                 $"#{a.Id}: yetenekler={string.Join(", ", a.Yetenekler.Select(y => y.Ad))}; toplam saat={a.Katilimlar.Sum(k => k.Saat)}"));
-            var istem = $"Etkinlik: {etkinlik.Ad}. Açıklama: {etkinlik.Aciklama}. Konum: {etkinlik.Konum}.\nAdaylar:\n{liste}\n" +
-                        "Bu etkinliğe en uygun en fazla 3 adayı sırala. Her biri için 100 üzerinden uygunluk puanı ve tek cümle gerekçe yaz. " +
-                        "Adaylardan #numara olarak söz et. Yalnızca listedeki bilgileri kullan. Türkçe ve düz metin yaz.";
+            var istem = $"Etkinlik: {etkinlik.Ad}. Açıklama: {etkinlik.Aciklama}. Konum: {etkinlik.Konum}.\nAdaylar:\n{liste}\n\n" +
+                        "Bu etkinliğe en uygun 3 adayı seç. Yanıtını TAM OLARAK şu biçimde, her aday için tek satır olacak şekilde yaz ve başka hiçbir şey yazma:\n" +
+                        "1. #numara - Puan: 85/100 - Gerekçe: tek cümle\n2. #numara - Puan: 70/100 - Gerekçe: tek cümle\n3. #numara - Puan: 55/100 - Gerekçe: tek cümle\n" +
+                        "Puan 0 ile 100 arasında bir tam sayı olmalı ve büyükten küçüğe sıralı olmalı. Yalnızca listedeki bilgileri kullan. Türkçe yaz.";
 
-            var govde = JsonSerializer.Serialize(new { model = Model, prompt = istem, stream = false });
-            using var icerik = new StringContent(govde, Encoding.UTF8, "application/json");
-            using var cevap = await Istemci.PostAsync("http://localhost:11434/api/generate", icerik);
-            if (!cevap.IsSuccessStatusCode)
-                throw new HttpRequestException($"Ollama yanıtı: {(int)cevap.StatusCode} {await cevap.Content.ReadAsStringAsync()}");
+            // Küçük modeller biçimi bazen atlar; puan yoksa bir kez daha denenir
+            string metin = "";
+            for (int deneme = 0; deneme < 2; deneme++)
+            {
+                var govde = JsonSerializer.Serialize(new { model = Model, prompt = istem, stream = false, options = new { temperature = 0.2 } });
+                using var icerik = new StringContent(govde, Encoding.UTF8, "application/json");
+                using var cevap = await Istemci.PostAsync("http://localhost:11434/api/generate", icerik);
+                if (!cevap.IsSuccessStatusCode)
+                    throw new HttpRequestException($"Ollama yanıtı: {(int)cevap.StatusCode} {await cevap.Content.ReadAsStringAsync()}");
 
-            using var json = JsonDocument.Parse(await cevap.Content.ReadAsStringAsync());
-            var metin = json.RootElement.GetProperty("response").GetString();
+                using var json = JsonDocument.Parse(await cevap.Content.ReadAsStringAsync());
+                metin = json.RootElement.GetProperty("response").GetString();
+                if (Regex.Matches(metin, @"Puan:\s*\d+").Count >= 2) break;
+            }
 
             // Numaraları isimlere çeviriyoruz
             return Regex.Replace(metin, @"#(\d+)", m =>
